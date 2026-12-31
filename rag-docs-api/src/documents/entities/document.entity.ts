@@ -21,6 +21,9 @@ export class Document {
   @Column('int')
   size: number;
 
+  @Column({ type: 'varchar', length: 64, nullable: true, unique: true })
+  contentHash: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

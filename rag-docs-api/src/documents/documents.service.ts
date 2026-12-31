@@ -1,5 +1,10 @@
+import { createHash } from 'node:crypto';
 import type {} from 'multer';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PDFParse } from 'pdf-parse';
 import { Repository } from 'typeorm';
@@ -41,6 +46,19 @@ export class DocumentsService {
       );
     }
 
+    const contentHash = createHash('sha256')
+      .update(file.buffer)
+      .digest('hex');
+
+    const existing = await this.documentRepository.findOne({
+      where: { contentHash },
+    });
+    if (existing) {
+      throw new ConflictException(
+        `Duplicate file: "${existing.filename}" has already been uploaded.`,
+      );
+    }
+
     const text = await this.extractText(file);
     if (!text.trim()) {
       throw new BadRequestException(
@@ -54,6 +72,7 @@ export class DocumentsService {
       filename: file.originalname,
       mimeType: file.mimetype,
       size: file.size,
+      contentHash,
     });
     const savedDoc = await this.documentRepository.save(doc);
 

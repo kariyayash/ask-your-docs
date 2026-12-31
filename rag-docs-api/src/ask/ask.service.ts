@@ -26,7 +26,7 @@ export interface AskResponse {
 @Injectable()
 export class AskService {
   private readonly ai: GoogleGenAI;
-  private readonly chatModel = 'gemini-2.5-flash';
+  private readonly chatModel = 'gemini-3.5-flash-lite';
 
   constructor(
     private readonly configService: ConfigService,
